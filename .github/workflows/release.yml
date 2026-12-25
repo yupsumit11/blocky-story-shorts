@@ -1,0 +1,18 @@
+# When a version tag such as v1.0 is pushed, build blocky-story-shorts.zip and publish it as a release.
+name: release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  zip:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - run: |
+          git clone --quiet --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/$GITHUB_REPOSITORY" src
+          git -C src archive --format=zip --prefix=blocky-story-shorts/ -o "$PWD/blocky-story-shorts.zip" HEAD
+          printf '%s\n' '**Download `blocky-story-shorts.zip` below** (not "Source code"): it has the right folder name for Claude.' '' 'Install steps are on the [front page](https://github.com/yupsumit11/blocky-story-shorts#install).' > notes.md
+          gh release create "$GITHUB_REF_NAME" blocky-story-shorts.zip --repo "$GITHUB_REPOSITORY" --title "blocky-story-shorts $GITHUB_REF_NAME" --notes-file notes.md
